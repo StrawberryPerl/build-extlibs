@@ -917,25 +917,55 @@ cd $WRKDIR/$PACK
 ### #hack1: changing DLL suffix - BEWARE we use 'x_'  || 'x__'
 ### cp src/Makefile.shlib src/Makefile.shlib.old
 ### sed "s,^[[:blank:]]*shlib[[:blank:]]*=[[:blank:]]*lib.(NAME).(DLSUFFIX)$,shlib = lib\$(NAME)x$DLLSUFFIX\$(DLSUFFIX)," src/Makefile.shlib.old > src/Makefile.shlib
+
 #hack1: changing DLL suffix
 cp src/Makefile.shlib src/Makefile.shlib.old
 sed "s,.(NAME).(DLSUFFIX),\$(NAME)$DLLSUFFIX\$(DLSUFFIX)," src/Makefile.shlib.old > src/Makefile.shlib
-cp src/interfaces/libpq/libpqdll.def src/interfaces/libpq/libpqdll.def.old
-sed "s,LIBRARY LIBPQ\.dll,LIBRARY LIBPQ$DLLSUFFIX.dll," src/interfaces/libpq/libpqdll.def.old > src/interfaces/libpq/libpqdll.def
+
+if [ -e src/interfaces/libpq/libpqdll.def ]; then
+  cp src/interfaces/libpq/libpqdll.def src/interfaces/libpq/libpqdll.def.old
+  sed "s,LIBRARY LIBPQ\.dll,LIBRARY LIBPQ$DLLSUFFIX.dll," src/interfaces/libpq/libpqdll.def.old > src/interfaces/libpq/libpqdll.def
+fi
+
 #hack2: pg uses linker option -lssleay32
 test -e $OUT/lib/libcrypto.dll.a && cp $OUT/lib/libcrypto.dll.a $OUT/lib/libeay32.a
 test -e $OUT/lib/libssl.dll.a && cp $OUT/lib/libssl.dll.a $OUT/lib/libssl32.a
 test -e $OUT/lib/libssl.dll.a && cp $OUT/lib/libssl.dll.a $OUT/lib/libssleay32.a
 #hacks: done
 save_configure_help
-xxrun ./configure $HOSTBUILD --prefix=$OUT --with-zlib --with-ldap --with-openssl \
+oldpath=$PATH
+PATH="${OUT}/bin:${PATH}"
+xxrun ./configure $HOSTBUILD --prefix=$OUT \
+                  --with-zlib \
+                  --with-ldap \
+                  --with-openssl \
                   --without-icu \
-                  --with-includes=$OUTINC --with-libraries=$OUTLIB
+                  --without-perl \
+                  --without-python \
+                  --without-zstd \
+                  --with-includes=$OUTINC \
+                  --with-libraries=$OUTLIB
+
+#sed -i.bak "s,LIBRARY LIBPGTYPES.dll,LIBRARY LIBPGTYPES${DLLSUFFIX}.dll," src/interfaces/ecpg/pgtypeslib/libpgtypesdll.def
+#sed -i.bak "s,LIBRARY LIBECPG_COMPAT.dll,LIBRARY LIBECPG_COMPAT${DLLSUFFIX}.dll," src/interfaces/ecpg/pgtypeslib/libecpg_compatdll.def
+#sed -i.bak "s,LIBRARY LIBECPG.dll,LIBRARY LIBECPG${DLLSUFFIX}.dll," src/interfaces/ecpg/pgtypeslib/libecpgdll.def
+
 #build only client related parts
-xxrun make -C src/bin/pg_config install
-xxrun make -C src/interfaces/libpq install
-xxrun make -C src/include install
+#xxrun make -C src/bin/pg_config install
+#xxrun make -C src/interfaces/libpq install
+#xxrun make -C src/include install
+
+#xxrun make world-bin
+#xxrun make check
+xxrun make world-bin install
+
+PATH=$oldpath
+
 ####cp src/include/postgres_ext.h $OUT/include/
+#  Postgres does not like these to have $DLLEXT
+cd $OUTLIB/postgresql
+rename __ '' *__.dll
+cd -
 ;;
 
 # ----------------------------------------------------------------------------

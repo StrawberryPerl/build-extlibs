@@ -647,19 +647,21 @@ my $desc = {
   }, 
   'postgresql-' => {
     'files' => [
-      ['bin\pg_config.exe', 'c\bin\pg_config.exe'],
-      ['lib\libpq.a', 'c\lib\libpq.a'], #cannot use wildcard
+      ['lib\libpq.a', 'c\lib\libpq.a'], #cannot use wildcard - not sure why in 2026?
     ],
     'trees' => [
-      #['bin', 'c\bin', '\.dll$'],
+      ['bin', 'c\bin', '\.exe$'],
+      ['bin', 'c\bin', '\.dll$'],
       ['lib', 'c\bin', '\.dll$'],
+      ['lib', 'c\lib', '\.a$'],
+      ['lib\postgresql', 'c\lib\postgresql', '\.dll$'],
       ['lib\pkgconfig', 'c\lib\pkgconfig', '\.pc$'],
       ['include', 'c\include', '\.h$'],
     ],
     'licenses' => ['COPYRIGHT'],
     'licdir' => 'licenses/postgresql',
     'urls' => [
-      ['Homepage', 'http://www.postgresql.org/'],
+      ['Homepage', 'https://www.postgresql.org/'],
     ],
   }, 
   'tiff-' => {

@@ -24,8 +24,8 @@ libxml2-2.15.4
 libxslt-v1.1.45
 
 ###### crypto
-openssl-3.6.3
+openssl-3.5.10
 libssh2-1.11.0
 
-postgresql-18.6 rebuild
+postgresql-19.0 rebuild
 

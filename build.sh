@@ -161,7 +161,7 @@ else
   # parameter 1: pkg-list filename
   export PKGLISTNAME=$1
 #  PKGLIST=`grep -v -e "^#" -e "^\s*$" "$1" 2>/dev/null`
-  PKGLIST=`perl process_build_artefacts.pl "$1" "$2"`
+  PKGLIST=`perl process_build_artefacts.pl "$1" "$2" | dos2unix`
 fi
 
 #  handle no dllsuffix being passed
@@ -236,7 +236,8 @@ echo "{\"builddate\":\"$CURDATE\",\"architecture\":\"$ARCHNICK\",\"gcc\":\"$GCCV
 
 echo "#### Unpacking sources"
 for PACK in $PKGLIST; do
-  echo "### $PACK"
+  echo "### $PACK @@@"
+  echo "###"
   mkdir -p $SRCDIR
   (cd $SRCDIR && wget -nv -nc --no-check-certificate `grep -v '^#' $CURDIR/sources.list | grep $PACK | head -n 1`)
   cd $WRKDIR
@@ -2141,6 +2142,6 @@ rm -rf $OUTTMP
 echo "###### [`date +%T`] BUILD FINISHED"
 
 mkdir -p _out
-( cd _out && ../pack.pl $WRKDIR $OUTZIP )
+( cd _out && perl ../pack.pl $WRKDIR $OUTZIP )
 
 echo "###### [`date +%T`] PACKING FINISHED"

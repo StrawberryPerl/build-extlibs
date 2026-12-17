@@ -919,13 +919,10 @@ cd $WRKDIR/$PACK
 ### sed "s,^[[:blank:]]*shlib[[:blank:]]*=[[:blank:]]*lib.(NAME).(DLSUFFIX)$,shlib = lib\$(NAME)x$DLLSUFFIX\$(DLSUFFIX)," src/Makefile.shlib.old > src/Makefile.shlib
 
 #hack1: changing DLL suffix
-cp src/Makefile.shlib src/Makefile.shlib.old
-sed "s,.(NAME).(DLSUFFIX),\$(NAME)$DLLSUFFIX\$(DLSUFFIX)," src/Makefile.shlib.old > src/Makefile.shlib
-
-if [ -e src/interfaces/libpq/libpqdll.def ]; then
-  cp src/interfaces/libpq/libpqdll.def src/interfaces/libpq/libpqdll.def.old
-  sed "s,LIBRARY LIBPQ\.dll,LIBRARY LIBPQ$DLLSUFFIX.dll," src/interfaces/libpq/libpqdll.def.old > src/interfaces/libpq/libpqdll.def
-fi
+sed -i.old \
+    -e "s,.(NAME).(DLSUFFIX),\$(NAME)$DLLSUFFIX\$(DLSUFFIX)," src/Makefile.shlib \
+    -e "s,LIB\$(UC_NAME).dll,LIB\$(UC_NAME)$DLLSUFFIX.dll," \
+    src/Makefile.shlib
 
 #hack2: pg uses linker option -lssleay32
 test -e $OUT/lib/libcrypto.dll.a && cp $OUT/lib/libcrypto.dll.a $OUT/lib/libeay32.a
@@ -946,6 +943,12 @@ xxrun ./configure $HOSTBUILD --prefix=$OUT \
                   --with-includes=$OUTINC \
                   --with-libraries=$OUTLIB
 
+#  should not be needed now
+if [ -e src/interfaces/libpq/libpqdll.def ]; then
+  cp src/interfaces/libpq/libpqdll.def src/interfaces/libpq/libpqdll.def.old
+  sed "s,LIBRARY LIBPQ\.dll,LIBRARY LIBPQ$DLLSUFFIX.dll," src/interfaces/libpq/libpqdll.def.old > src/interfaces/libpq/libpqdll.def
+fi
+
 #sed -i.bak "s,LIBRARY LIBPGTYPES.dll,LIBRARY LIBPGTYPES${DLLSUFFIX}.dll," src/interfaces/ecpg/pgtypeslib/libpgtypesdll.def
 #sed -i.bak "s,LIBRARY LIBECPG_COMPAT.dll,LIBRARY LIBECPG_COMPAT${DLLSUFFIX}.dll," src/interfaces/ecpg/pgtypeslib/libecpg_compatdll.def
 #sed -i.bak "s,LIBRARY LIBECPG.dll,LIBRARY LIBECPG${DLLSUFFIX}.dll," src/interfaces/ecpg/pgtypeslib/libecpgdll.def
@@ -961,11 +964,6 @@ xxrun make world-bin install
 
 PATH=$oldpath
 
-####cp src/include/postgres_ext.h $OUT/include/
-#  Postgres does not like these to have $DLLEXT
-cd $OUTLIB/postgresql
-rename __ '' *__.dll
-cd -
 ;;
 
 # ----------------------------------------------------------------------------

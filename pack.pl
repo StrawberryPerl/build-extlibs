@@ -657,6 +657,7 @@ my $desc = {
       ['lib\postgresql', 'c\lib\postgresql', '\.dll$'],
       ['lib\pkgconfig', 'c\lib\pkgconfig', '\.pc$'],
       ['include', 'c\include', '\.h$'],
+      ['share\postgresql', 'c\share\postgresql'],
     ],
     'licenses' => ['COPYRIGHT'],
     'licdir' => 'licenses/postgresql',

@@ -920,7 +920,7 @@ cd $WRKDIR/$PACK
 
 #hack1: changing DLL suffix
 sed -i.old \
-    -e "s,.(NAME).(DLSUFFIX),\$(NAME)$DLLSUFFIX\$(DLSUFFIX)," src/Makefile.shlib \
+    -e "s,.(NAME).(DLSUFFIX),\$(NAME)$DLLSUFFIX\$(DLSUFFIX)," \
     -e "s,LIB\$(UC_NAME).dll,LIB\$(UC_NAME)$DLLSUFFIX.dll," \
     src/Makefile.shlib
 
